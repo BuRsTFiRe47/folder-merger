@@ -1,0 +1,25 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pyinstaller
+      - run: python -m unittest discover -s tests -t . -v
+      - run: pyinstaller --noconsole --onedir --name FolderMerger --icon assets/icon.ico --hidden-import send2trash main.py
+      - run: Compress-Archive -Path dist/FolderMerger -DestinationPath dist/FolderMerger-windows.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/FolderMerger-windows.zip
+          generate_release_notes: true
